@@ -150,7 +150,8 @@ run "main_ruleset_takes_merge_commits_only" {
   }
 }
 
-run "required_check_is_off_by_default" {
+# The value is set in every run below so the result never depends on settings.auto.tfvars.
+run "required_check_is_absent_when_switched_off" {
   command = plan
 
   module {
@@ -158,8 +159,9 @@ run "required_check_is_off_by_default" {
   }
 
   variables {
-    name        = "example"
-    description = "Example repository"
+    name           = "example"
+    description    = "Example repository"
+    enforce_checks = false
   }
 
   assert {
