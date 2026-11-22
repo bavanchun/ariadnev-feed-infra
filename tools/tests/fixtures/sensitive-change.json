@@ -1,0 +1,16 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository[\"ariadnev-feed-infra\"].github_actions_repository_permissions.this",
+      "type": "github_actions_repository_permissions",
+      "change": {
+        "actions": ["update"],
+        "before": {"token_hint": "old-value-that-must-not-print"},
+        "after": {"token_hint": "new-value-that-must-not-print"},
+        "before_sensitive": {"token_hint": true},
+        "after_sensitive": {"token_hint": true}
+      }
+    }
+  ]
+}
