@@ -1,0 +1,15 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository[\"ariadnev-feed-infra\"].github_repository.this",
+      "type": "github_repository",
+      "change": {
+        "actions": ["update"],
+        "before": {"visibility": "private", "private": true, "archived": false},
+        "after": {"visibility": "private", "private": true, "archived": true},
+        "after_unknown": {}
+      }
+    }
+  ]
+}

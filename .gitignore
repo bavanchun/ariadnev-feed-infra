@@ -1,0 +1,25 @@
+# OpenTofu working files. State lives in the remote backend, never in the repo.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Secrets and local environment files.
+.env
+.env.*
+*.pem
+*.key
+*.auto.tfvars.local
+
+# Editor and OS files.
+.DS_Store
+.idea/
+.vscode/
