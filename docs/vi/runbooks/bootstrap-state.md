@@ -1,6 +1,6 @@
 ---
 source: docs/runbooks/bootstrap-state.md
-source_sha256: 7cb4d57d3e326c8ceec1584fe3c859744396444bb070341236087e2e8ae94a7a
+source_sha256: 0cf826c7c53c1517b438e946cb45b8ba501faefb4747f1d53e55381d9cc01e8b
 ---
 # Khởi tạo backend state
 
@@ -42,21 +42,32 @@ Chạy một lần, trước lần `tofu init` đầu tiên. Chủ dự án làm
 
    Nếu thiếu một ref, dừng lại và hỏi chủ dự án.
 
-6. Khởi tạo backend, đưa các giá trị vào đúng chương trình này:
+6. Để vault đưa các giá trị cho `tofu`. Có hai bước chỉ người vận hành làm được, agent không làm được, và phải làm trước:
+
+   - Chủ dự án ghim agent một lần bằng `ak secrets trust <agent> --refresh` trong một terminal tương tác.
+   - Chủ dự án duyệt một exec grant cho từng biến bên dưới, trên đường dẫn đã phân giải của binary `tofu` (`readlink -f "$(command -v tofu)"`, ví dụ `/opt/homebrew/Cellar/opentofu/1.13.9/bin/tofu`), bằng `ak secrets approve` trong terminal riêng của họ. Grant gắn với đường dẫn, nên phiên bản `tofu` mới cần grant mới. Giữ nguyên văn `--purpose` trong yêu cầu và trong mọi lần chạy.
+
+   Sau đó khởi tạo backend. Mọi lệnh sau trong các runbook dùng cùng lớp bọc này và thêm `GITHUB_TOKEN`:
 
    ```bash
-   ak secrets run \
+   ak secrets run --purpose "OpenTofu state backend and GitHub stack" \
      --env AWS_ACCESS_KEY_ID=AWS_ACCESS_KEY_ID \
      --env AWS_SECRET_ACCESS_KEY=AWS_SECRET_ACCESS_KEY \
      --env TF_VAR_state_passphrase=TF_VAR_state_passphrase \
      --env TF_VAR_state_bucket=TF_VAR_state_bucket \
      --env TF_VAR_state_endpoint=TF_VAR_state_endpoint \
-     -- "$(command -v tofu)" -chdir=stacks/github init -input=false
+     -- /opt/homebrew/Cellar/opentofu/1.13.9/bin/tofu -chdir=stacks/github init -input=false
    ```
 
-   Các lệnh sau đưa thêm `GITHUB_TOKEN`.
+7. Chứng minh khoá chạy được trên R2. Chạy `tofu apply` với đầu vào lấy từ một pipe chỉ bao giờ gửi `no`, để nó dừng ở lời nhắc xác nhận trong khi giữ khoá. Không bao giờ xác nhận lần apply này; với state rỗng nó sẽ định tạo resource.
 
-7. Chứng minh khoá chạy được trên R2. Chạy `tofu apply` và để nó dừng ở lời nhắc xác nhận, lúc đó nó đang giữ khoá. Ở một terminal thứ hai chạy `tofu plan -lock-timeout=0` với cùng môi trường. Lệnh này phải lỗi vì khoá state, và một object khoá (`github/terraform.tfstate.tflock`) phải thấy được trong bucket. Sau đó trả lời **no** ở lời nhắc đầu tiên. Không bao giờ xác nhận lần apply này. Ghi kết quả vào pull request, vì các hồ sơ quyết định trích dẫn nó. Nếu plan thứ hai không lỗi thì mỗi lúc chỉ một người được apply; ghi lại rủi ro đó.
+   ```bash
+   { sleep 90; echo no; } | ak secrets run ...các tuỳ chọn như bước 6, thêm GITHUB_TOKEN... \
+     -- <đường dẫn tofu> -chdir=stacks/github apply -input=true -lock-timeout=0 \
+        -target='module.repository["ariadnev-feed-infra"].github_branch_default.this' &
+   ```
+
+   Trong lúc nó chờ, chạy `tofu -chdir=stacks/github plan -lock-timeout=0` với cùng lớp bọc. Lệnh này phải lỗi `Error acquiring the state lock`, mã `412 PreconditionFailed`, và in thông tin người đang giữ khoá. Object khoá là `github/terraform.tfstate.tflock` nằm cạnh object state; liệt kê bucket để thấy nó. Khi hết giờ, apply in `Apply cancelled.` Ghi kết quả vào pull request, vì các hồ sơ quyết định trích dẫn nó. Nếu plan thứ hai không lỗi thì mỗi lúc chỉ một người được apply; ghi lại rủi ro đó.
 
 8. Chứng minh state được mã hoá. Sau lần ghi state đầu tiên, tải `github/terraform.tfstate` từ bucket về và kiểm tra nó không đọc được ở dạng văn bản: không được chứa chữ `github_repository` ở dạng rõ. File chỉ có khối metadata `encryption` và dữ liệu không đọc được.
 

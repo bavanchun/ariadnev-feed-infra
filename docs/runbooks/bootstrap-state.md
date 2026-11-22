@@ -38,21 +38,32 @@ Run this once, before the first `tofu init`. The project owner does steps 1 to 4
 
    If one is missing, stop and ask the owner for it.
 
-6. Initialise the backend, delivering the values to this one program:
+6. Let the vault hand the values to `tofu`. Two operator-only steps come first, and an agent cannot do them:
+
+   - The owner pins the agent once with `ak secrets trust <agent> --refresh` in an interactive terminal.
+   - The owner approves one exec grant for each variable below, for the resolved path of the `tofu` binary (`readlink -f "$(command -v tofu)"`, for example `/opt/homebrew/Cellar/opentofu/1.13.9/bin/tofu`), with `ak secrets approve` in their own terminal. A grant is tied to the path, so a new `tofu` version needs new grants. Keep the `--purpose` text identical in the request and in every run.
+
+   Then initialise the backend. Every later command in the runbooks uses the same wrapper, and adds `GITHUB_TOKEN`:
 
    ```bash
-   ak secrets run \
+   ak secrets run --purpose "OpenTofu state backend and GitHub stack" \
      --env AWS_ACCESS_KEY_ID=AWS_ACCESS_KEY_ID \
      --env AWS_SECRET_ACCESS_KEY=AWS_SECRET_ACCESS_KEY \
      --env TF_VAR_state_passphrase=TF_VAR_state_passphrase \
      --env TF_VAR_state_bucket=TF_VAR_state_bucket \
      --env TF_VAR_state_endpoint=TF_VAR_state_endpoint \
-     -- "$(command -v tofu)" -chdir=stacks/github init -input=false
+     -- /opt/homebrew/Cellar/opentofu/1.13.9/bin/tofu -chdir=stacks/github init -input=false
    ```
 
-   Later commands deliver `GITHUB_TOKEN` as well.
+7. Prove locking works on R2. Start `tofu apply` with its input coming from a pipe that only ever sends `no`, so it stops at the confirmation prompt while it holds the lock. Never confirm this apply; an empty state would plan to create resources.
 
-7. Prove locking works on R2. Start `tofu apply` and leave it at the confirmation prompt, which holds the lock. In a second terminal run `tofu plan -lock-timeout=0` with the same environment. It must fail with a state lock error, and a lock object (`github/terraform.tfstate.tflock`) must be visible in the bucket. Then answer **no** at the first prompt. Never confirm this apply. Record the outcome in the pull request, because the decision records cite it. If the second plan does not fail, only one person may apply at a time; note that risk.
+   ```bash
+   { sleep 90; echo no; } | ak secrets run ...same options as step 6, plus GITHUB_TOKEN... \
+     -- <tofu path> -chdir=stacks/github apply -input=true -lock-timeout=0 \
+        -target='module.repository["ariadnev-feed-infra"].github_branch_default.this' &
+   ```
+
+   While it waits, run `tofu -chdir=stacks/github plan -lock-timeout=0` with the same wrapper. It must fail with `Error acquiring the state lock`, status `412 PreconditionFailed`, and print the holder's lock info. The lock object is `github/terraform.tfstate.tflock` next to the state object; list the bucket to see it. When the timer ends the apply prints `Apply cancelled.` Record the outcome in the pull request, because the decision records cite it. If the second plan does not fail, only one person may apply at a time; note that risk.
 
 8. Prove the state is encrypted. After the first state write, download `github/terraform.tfstate` from the bucket and check that it is not readable text: it must not contain the word `github_repository` in clear. The file holds an `encryption` metadata block and opaque data only.
 
