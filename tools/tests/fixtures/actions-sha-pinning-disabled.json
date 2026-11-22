@@ -1,0 +1,14 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository.github_actions_repository_permissions.develop",
+      "type": "github_actions_repository_permissions",
+      "change": {
+        "actions": ["update"],
+        "before": {"sha_pinning_required": true},
+        "after": {"sha_pinning_required": false}
+      }
+    }
+  ]
+}

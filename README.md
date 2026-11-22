@@ -50,7 +50,7 @@ tofu -chdir=stacks/github plan -out=changes.tfplan
 tofu -chdir=stacks/github show -json changes.tfplan | bash tools/review-plan.sh
 ```
 
-`tools/review-plan.sh` exits non-zero when the plan deletes or replaces anything, creates a repository, or changes `visibility` or `archived`. Plan files are encrypted and ignored by git (`*.tfplan`); do not copy them anywhere.
+Review the changed attributes and refusal reasons before asking for approval. The [apply runbook](docs/runbooks/apply-changes.md) lists the changes the script refuses. Keep encrypted plan files in the repo directory where Git ignores `*.tfplan`.
 
 ## Runbooks
 

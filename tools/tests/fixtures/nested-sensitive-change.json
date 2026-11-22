@@ -1,0 +1,16 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository.test_resource.develop",
+      "type": "test_resource",
+      "change": {
+        "actions": ["update"],
+        "before": {"values": [{"visible": "before", "protected": {"value": "old-nested-private-value"}}]},
+        "after": {"values": [{"visible": "after", "protected": {"value": "new-nested-private-value"}}]},
+        "before_sensitive": {"values": [{"protected": {"value": true}}]},
+        "after_sensitive": {}
+      }
+    }
+  ]
+}
