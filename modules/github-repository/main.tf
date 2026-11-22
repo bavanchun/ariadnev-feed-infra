@@ -3,6 +3,12 @@ resource "github_repository" "this" {
   description = var.description
   visibility  = "private"
 
+  # Written out so an apply keeps these features as they are. A repository setting left out of the
+  # configuration is not "unchanged": the provider would send false for it.
+  has_issues   = true
+  has_projects = true
+  has_wiki     = true
+
   allow_merge_commit     = true
   allow_squash_merge     = true
   allow_rebase_merge     = false

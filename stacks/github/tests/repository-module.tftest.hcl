@@ -42,6 +42,15 @@ run "repository_settings" {
   }
 
   assert {
+    condition = (
+      github_repository.this.has_issues == true &&
+      github_repository.this.has_projects == true &&
+      github_repository.this.has_wiki == true
+    )
+    error_message = "Issues, projects and the wiki must stay on, as they are on the existing repositories."
+  }
+
+  assert {
     condition     = github_branch_default.this.branch == "develop"
     error_message = "The default branch must be develop."
   }
