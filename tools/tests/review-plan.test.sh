@@ -81,6 +81,46 @@ expect_status "a sensitive change is accepted" 0
 expect_text "a sensitive change is accepted" "(sensitive)"
 expect_no_text "a sensitive change is accepted" "must-not-print"
 
+expect_refusal() {
+  local fixture=$1 name=$2 reason=$3
+  run "$fixtures/$fixture.json"
+  expect_status "$name" 1
+  expect_text "$name" "$reason"
+}
+
+expect_refusal ruleset-deletion-disabled "allowing branch deletion is refused" "weakens the deletion rule"
+expect_refusal ruleset-force-push-unrestricted "allowing force pushes is refused" "weakens the non_fast_forward rule"
+expect_refusal ruleset-pull-request-removed "removing the pull request rule is refused" "weakens the pull_request rule"
+expect_refusal ruleset-status-checks-removed "removing the required checks rule is refused" "weakens the required_status_checks rule"
+expect_text "removed status checks include their full leaf paths" \
+  'rules[0].required_status_checks[0].required_check[0].context: "required" -> (absent)'
+expect_refusal ruleset-enforcement-disabled "disabling enforcement is refused" "enforcement changes away from active"
+expect_refusal ruleset-bypass-added "adding a bypass grant is refused" "adds a bypass actor or expands its bypass permissions"
+expect_text "added bypass actors include their full leaf paths" 'bypass_actors[0].actor_type: (absent) -> "RepositoryRole"'
+expect_refusal ruleset-pull-request-weakened "loosening pull request requirements is refused" "weakens the pull_request rule"
+expect_refusal ruleset-status-checks-weakened "loosening existing status checks is refused" "weakens the required_status_checks rule"
+expect_refusal ruleset-protection-unknown "unknown protection settings are refused" "pull_request rule becomes unknown"
+expect_text "unknown values use their full leaf paths" 'rules[0].pull_request[0].allowed_merge_methods: ["merge"] -> (known after apply)'
+expect_refusal actions-sha-pinning-disabled "disabling Actions SHA pinning is refused" "disables SHA pinning"
+
+run "$fixtures/ruleset-strengthened.json"
+expect_status "stronger rules remain allowed" 0
+expect_text "changed branch refs are printed in full" \
+  'conditions[0].ref_name[0].include[1]: (absent) -> "refs/heads/a-long-branch-name-for-the-review-output/with-several-segments-to-prove-the-complete-value-is-printed/through-the-very-last-character"'
+expect_text "narrowed bypass mode is shown" 'bypass_actors[0].bypass_mode: "always" -> "pull_request"'
+expect_text "increased pull request review count is shown" 'rules[0].pull_request[0].required_approving_review_count: 1 -> 2'
+
+run "$fixtures/ruleset-created.json"
+expect_status "creating an active ruleset without bypass actors is allowed" 0
+expect_text "create shows nested rule values" 'rules[0].required_status_checks[0].required_check[0].context: (absent) -> "required"'
+expect_text "create shows computed fields" 'ruleset_id: (absent) -> (known after apply)'
+
+run "$fixtures/nested-sensitive-change.json"
+expect_status "changing a nested sensitive value is accepted" 0
+expect_text "visible nested siblings remain visible" 'values[0].visible: "before" -> "after"'
+expect_text "a nested sensitive marker masks both sides" 'values[0].protected.value: (sensitive) -> (sensitive)'
+expect_no_text "nested private values stay masked" 'nested-private-value'
+
 printf '%s' "$(cat "$fixtures/visibility-becomes-public.json")" | bash "$script" >/dev/null 2>&1
 status=$?
 output="(read from standard input)"

@@ -1,6 +1,6 @@
 ---
 source: README.md
-source_sha256: 33902ff65e34d704ee2d36f8374a5e33fe929f18d54a6a480abc385eaa89430d
+source_sha256: 6894f9f912bfc92f5a5ee387eb58e89e91b2cbbff33517378df4373a138b9612
 ---
 # Infra AriadnevFeed
 
@@ -54,7 +54,7 @@ tofu -chdir=stacks/github plan -out=changes.tfplan
 tofu -chdir=stacks/github show -json changes.tfplan | bash tools/review-plan.sh
 ```
 
-`tools/review-plan.sh` thoát với mã khác 0 khi plan xoá hoặc thay thế bất cứ thứ gì, tạo repo, hoặc đổi `visibility` hay `archived`. File plan được mã hoá và bị git bỏ qua (`*.tfplan`); không chép chúng đi đâu cả.
+Đọc các thuộc tính thay đổi và lý do từ chối trước khi xin duyệt. [Hướng dẫn áp thay đổi](../runbooks/apply-changes.md) liệt kê các thay đổi mà script từ chối. Giữ file plan đã mã hoá trong thư mục repo, nơi Git bỏ qua `*.tfplan`.
 
 ## Runbook
 

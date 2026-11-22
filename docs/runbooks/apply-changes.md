@@ -18,13 +18,13 @@ Every `tofu apply` changes real GitHub settings. It needs the project owner's ag
    tofu -chdir=stacks/github plan -target='module.repository["<name>"]' -out="<name>.tfplan"
    ```
 
-2. Review it. The script exits non-zero for a deletion, a replace, a repository creation or a change of `visibility` or `archived`, and prints the in-place changes otherwise:
+2. Review it. The script prints changed attributes by their full paths for updates and creates. It masks sensitive values and labels unknown values. It exits non-zero if the plan deletes or replaces a resource, creates a repository, changes `visibility`, `private` or `archived`, removes or weakens a ruleset's deletion, force-push, pull request or status check protections, grants bypass permissions, lowers active enforcement, or disables Actions SHA pinning. It also refuses unknown values in protected settings when it cannot verify their safety.
 
    ```bash
    tofu -chdir=stacks/github show -json "<name>.tfplan" | bash tools/review-plan.sh
    ```
 
-3. Show the owner the target repository, the script output and the list of in-place changes. Wait for the owner's agreement for this exact repository.
+3. Show the owner the target repository and the script output, including any changes to the ruleset's branch conditions. Wait for the owner's agreement for this exact repository.
 4. Apply the file:
 
    ```bash

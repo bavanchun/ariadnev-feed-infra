@@ -1,0 +1,14 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository.github_repository_ruleset.develop",
+      "type": "github_repository_ruleset",
+      "change": {
+        "actions": ["update"],
+        "before": {"enforcement": "active", "bypass_actors": []},
+        "after": {"enforcement": "active", "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]}
+      }
+    }
+  ]
+}

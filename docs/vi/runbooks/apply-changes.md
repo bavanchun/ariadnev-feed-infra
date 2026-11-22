@@ -1,6 +1,6 @@
 ---
 source: docs/runbooks/apply-changes.md
-source_sha256: e5518de085329082558c975a5f29207a69a2762b79401270c6f337b4f1552364
+source_sha256: f6de948862a612d2415a3868e2741c7280bd86dc507b2f9d711162d9c06d0a99
 ---
 # Áp thay đổi
 
@@ -22,13 +22,13 @@ Mỗi lần `tofu apply` đổi cấu hình thật trên GitHub. Nó cần chủ
    tofu -chdir=stacks/github plan -target='module.repository["<name>"]' -out="<name>.tfplan"
    ```
 
-2. Rà soát. Script thoát mã khác 0 nếu có xoá, thay thế, tạo repo hoặc đổi `visibility` hay `archived`, còn lại thì in các thay đổi tại chỗ:
+2. Rà soát. Script in đường dẫn đầy đủ của từng thuộc tính thay đổi khi cập nhật hoặc tạo tài nguyên. Script che giá trị nhạy cảm và đánh dấu giá trị chưa xác định. Script thoát mã khác 0 nếu plan xoá hoặc thay thế tài nguyên, tạo repo, đổi `visibility`, `private` hoặc `archived`, gỡ hoặc làm yếu luật cấm xoá nhánh, cấm push ép, yêu cầu pull request hoặc check bắt buộc, cấp quyền bỏ qua ruleset, hạ chế độ cưỡng chế khỏi `active`, hoặc tắt yêu cầu ghim SHA của Actions. Script cũng từ chối giá trị chưa xác định trong các thiết lập được bảo vệ khi không thể xác minh chúng an toàn.
 
    ```bash
    tofu -chdir=stacks/github show -json "<name>.tfplan" | bash tools/review-plan.sh
    ```
 
-3. Đưa cho chủ dự án repo đích, đầu ra của script và danh sách thay đổi tại chỗ. Chờ chủ dự án đồng ý cho đúng repo này.
+3. Đưa cho chủ dự án repo đích và đầu ra của script, gồm mọi thay đổi về điều kiện chọn nhánh của ruleset. Chờ chủ dự án đồng ý cho đúng repo này.
 4. Apply file:
 
    ```bash
