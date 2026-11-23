@@ -1,0 +1,68 @@
+name: ci
+
+# CI holds no cloud or GitHub credentials: it formats, validates and tests the configuration
+# offline. A plan or an apply runs only from a workstation, after the project owner agrees.
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions: {}
+
+jobs:
+  policy:
+    permissions:
+      contents: read
+    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@a1d9e274cd1306791929905dc66aeb912b521cc6
+    with:
+      repo-kind: opentofu
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install OpenTofu
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version_file: .opentofu-version
+          tofu_wrapper: false
+
+      - name: Check formatting
+        run: tofu fmt -check -recursive
+
+      - name: Download providers without a backend
+        working-directory: stacks/github
+        run: tofu init -backend=false -input=false -lockfile=readonly
+
+      - name: Validate the configuration
+        working-directory: stacks/github
+        run: tofu validate
+
+      - name: Run the configuration tests
+        working-directory: stacks/github
+        run: tofu test
+
+      - name: Lint the shell scripts
+        run: shellcheck tools/review-plan.sh tools/tests/review-plan.test.sh
+
+      - name: Test the plan review script
+        run: bash tools/tests/review-plan.test.sh
+
+  required:
+    if: always()
+    needs: [policy, verify]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "$RESULTS" | jq -e 'all(. == "success")'

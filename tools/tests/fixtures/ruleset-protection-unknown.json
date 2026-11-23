@@ -1,0 +1,25 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository.github_repository_ruleset.develop",
+      "type": "github_repository_ruleset",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "enforcement": "active",
+          "rules": [{
+            "pull_request": [{"allowed_merge_methods": ["merge"], "required_approving_review_count": 1, "require_code_owner_review": true}]
+          }]
+        },
+        "after": {
+          "enforcement": "active",
+          "rules": [{
+            "pull_request": [{"allowed_merge_methods": ["merge"], "required_approving_review_count": 1, "require_code_owner_review": true}]
+          }]
+        },
+        "after_unknown": {"rules": [{"pull_request": [{"allowed_merge_methods": true}]}]}
+      }
+    }
+  ]
+}

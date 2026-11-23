@@ -1,0 +1,15 @@
+# Git hooks. Install them once with `lefthook install`.
+extends:
+  - .policy/lefthook-base.yml
+
+pre-commit:
+  commands:
+    tofu-format:
+      glob: "*.{tf,tfvars,tftest.hcl}"
+      run: tofu fmt -check -recursive
+    plan-review-tests:
+      glob: "tools/**"
+      run: bash tools/tests/review-plan.test.sh
+    docs-parity:
+      glob: "{README.md,AGENTS.md,docs/**/*.md}"
+      run: bash .policy/check-docs-parity.sh .

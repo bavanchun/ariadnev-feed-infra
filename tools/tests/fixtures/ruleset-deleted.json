@@ -1,0 +1,14 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository[\"ariadnev-feed-infra\"].github_repository_ruleset.main",
+      "type": "github_repository_ruleset",
+      "change": {
+        "actions": ["delete"],
+        "before": {"name": "main"},
+        "after": null
+      }
+    }
+  ]
+}

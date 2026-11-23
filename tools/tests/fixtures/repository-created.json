@@ -1,0 +1,14 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.repository[\"ariadnev-feed-extra\"].github_repository.this",
+      "type": "github_repository",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {"visibility": "private", "private": true, "archived": false}
+      }
+    }
+  ]
+}
