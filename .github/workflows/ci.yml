@@ -4,22 +4,29 @@ name: ci
 # offline. A plan or an apply runs only from a workstation, after the project owner agrees.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, main]
   push:
     branches: [develop, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions: {}
 
 jobs:
   policy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: read
-    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@947b87381490ea620bd745d8783751f0f1d468f8
+    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@77a8ee8e664d7f273b8ce192993ef2c953f875e6
     with:
       repo-kind: opentofu
 
   verify:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: [self-hosted, ariadnev]
     timeout-minutes: 15
     permissions:
       contents: read
@@ -57,9 +64,9 @@ jobs:
         run: bash tools/tests/review-plan.test.sh
 
   required:
-    if: always()
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [policy, verify]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ariadnev]
     permissions: {}
     steps:
       - name: Every job succeeded
