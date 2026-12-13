@@ -1,16 +1,16 @@
 ---
 source: README.md
-source_sha256: 6894f9f912bfc92f5a5ee387eb58e89e91b2cbbff33517378df4373a138b9612
+source_sha256: af6cbfa6fd2dcad9b327a0d17747c2b05037670798d57dc179e086df28d4abca
 ---
 # Infra AriadnevFeed
 
-Cấu hình OpenTofu cho phía GitHub của AriadnevFeed. Nó giữ bốn repo sản phẩm (`ariadnev-feed`, `ariadnev-feed-backend`, `ariadnev-feed-frontend`, `ariadnev-feed-infra`) ở chế độ private, đặt `develop` làm nhánh mặc định, bảo vệ `main` và `develop` bằng ruleset, và giới hạn GitHub Actions ở các workflow ghim bằng SHA commit đầy đủ cùng token mặc định chỉ đọc.
+Cấu hình OpenTofu cho phía GitHub của AriadnevFeed. Nó giữ bốn repo sản phẩm (`ariadnev-feed`, `ariadnev-feed-backend`, `ariadnev-feed-frontend`, `ariadnev-feed-infra`) ở chế độ công khai (public), đặt `develop` làm nhánh mặc định, bảo vệ `main` và `develop` bằng ruleset, và giới hạn GitHub Actions ở các workflow ghim bằng SHA commit đầy đủ cùng token mặc định chỉ đọc.
 
 ## Những gì được quản lý
 
 | Thiết lập | Giá trị |
 |---|---|
-| Chế độ hiển thị | `private`, khai báo tường minh cho mọi repo |
+| Chế độ hiển thị | `public`, khai báo tường minh cho mọi repo |
 | Nhánh mặc định | `develop` |
 | Kiểu merge | Bật squash và merge commit; tắt rebase; nhánh đã merge được xoá |
 | Ruleset `develop` | Không push thẳng, không push ép, không xoá; bắt buộc pull request với số duyệt bằng 0; cho phép squash và merge commit |

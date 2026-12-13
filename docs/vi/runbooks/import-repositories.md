@@ -1,10 +1,10 @@
 ---
 source: docs/runbooks/import-repositories.md
-source_sha256: d42ba3dfd4aa1f5445400fa1de578cc058637a14da4f2aef4464519fb531f00d
+source_sha256: c4daef2bb7d93ce9ee025dcbb2e88700f3a641775b8fa5890cedd85390447903
 ---
 # Import các repo đang có
 
-Bốn repo đã tồn tại và đang private. Chúng chỉ được import vào state: không tạo lại, không xoá, không đổi sang chế độ hiển thị khác. Import ghi vào state đã mã hoá và không đổi gì trên GitHub.
+Bốn repo đã tồn tại và đang công khai. Chúng chỉ được import vào state: không tạo lại, không xoá, không đổi sang chế độ hiển thị khác. Import ghi vào state đã mã hoá và không đổi gì trên GitHub.
 
 Chạy một lần, sau khi backend state đã khởi tạo và `GITHUB_TOKEN` đã có trong vault. Mọi lệnh chạy từ thư mục gốc của repo, với thông tin xác thực chỉ đưa vào đúng một tiến trình `tofu`, qua lớp bọc `ak secrets run` mô tả trong runbook khởi tạo.
 

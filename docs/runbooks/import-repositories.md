@@ -1,6 +1,6 @@
 # Import the existing repositories
 
-The four repositories already exist and are private. They are only ever imported into the state: never created again, never deleted, never switched to another visibility. Import writes to the encrypted state and changes nothing on GitHub.
+The four repositories already exist and are public. They are only ever imported into the state: never created again, never deleted, never switched to another visibility. Import writes to the encrypted state and changes nothing on GitHub.
 
 Run it once, after the state backend is initialised and `GITHUB_TOKEN` is in the vault. All commands run from the repository root with the credentials delivered to the one `tofu` process, through the `ak secrets run` wrapper described in the bootstrap runbook.
 

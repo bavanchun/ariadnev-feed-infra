@@ -1,12 +1,12 @@
 # AriadnevFeed infra
 
-OpenTofu configuration for the GitHub side of AriadnevFeed. It keeps the four product repositories (`ariadnev-feed`, `ariadnev-feed-backend`, `ariadnev-feed-frontend`, `ariadnev-feed-infra`) private, sets `develop` as the default branch, protects `main` and `develop` with rulesets, and restricts GitHub Actions to workflows pinned by full commit SHA with a read-only default token.
+OpenTofu configuration for the GitHub side of AriadnevFeed. It keeps the four product repositories (`ariadnev-feed`, `ariadnev-feed-backend`, `ariadnev-feed-frontend`, `ariadnev-feed-infra`) public, sets `develop` as the default branch, protects `main` and `develop` with rulesets, and restricts GitHub Actions to workflows pinned by full commit SHA with a read-only default token.
 
 ## What is managed
 
 | Setting | Value |
 |---|---|
-| Visibility | `private`, written explicitly for every repository |
+| Visibility | `public`, written explicitly for every repository |
 | Default branch | `develop` |
 | Merge methods | Squash and merge commit on; rebase off; merged branches are deleted |
 | Ruleset on `develop` | No direct push, no force push, no deletion; pull request required with zero approvals; squash and merge commit allowed |
