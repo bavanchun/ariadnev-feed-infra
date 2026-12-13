@@ -20,13 +20,13 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: read
-    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@77a8ee8e664d7f273b8ce192993ef2c953f875e6
+    uses: bavanchun/ariadnev-feed/.github/workflows/policy.yml@4cde6b9311011a902931fa7889402f33f458cb40
     with:
       repo-kind: opentofu
 
   verify:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: [self-hosted, ariadnev]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -66,7 +66,7 @@ jobs:
   required:
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [policy, verify]
-    runs-on: [self-hosted, ariadnev]
+    runs-on: ubuntu-24.04
     permissions: {}
     steps:
       - name: Every job succeeded

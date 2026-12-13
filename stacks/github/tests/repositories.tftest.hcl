@@ -22,11 +22,11 @@ run "repository_list_matches_policy_file" {
   }
 }
 
-run "every_repository_is_private" {
+run "every_repository_is_public" {
   command = plan
 
   assert {
-    condition     = alltrue([for name, repo in module.repository : repo.visibility == "private"])
-    error_message = "Every repository must be private."
+    condition     = alltrue([for name, repo in module.repository : repo.visibility == "public"])
+    error_message = "Every repository must be public."
   }
 }

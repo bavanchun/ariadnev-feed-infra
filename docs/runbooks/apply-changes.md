@@ -39,7 +39,7 @@ Every `tofu apply` changes real GitHub settings. It needs the project owner's ag
    gh api repos/bavanchun/<name>/rules/branches/develop --jq '.[].type'
    ```
 
-   The default branch is `develop`, the visibility is `PRIVATE`, both rulesets are listed, and the rules on `develop` include `non_fast_forward` and `deletion`.
+   The default branch is `develop`, the visibility is `PUBLIC`, both rulesets are listed, and the rules on `develop` include `non_fast_forward` and `deletion`.
 6. Plan the same target again: it must report no changes.
 7. If the apply stopped half way, follow the rollback runbook for that repository before touching the next one.
 

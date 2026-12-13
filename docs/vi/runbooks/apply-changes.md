@@ -1,6 +1,6 @@
 ---
 source: docs/runbooks/apply-changes.md
-source_sha256: f6de948862a612d2415a3868e2741c7280bd86dc507b2f9d711162d9c06d0a99
+source_sha256: 2729078a9e2137afb1e0a8af7b067ccec0b34b587fe43dd873acede788f97063
 ---
 # Áp thay đổi
 
@@ -43,7 +43,7 @@ Mỗi lần `tofu apply` đổi cấu hình thật trên GitHub. Nó cần chủ
    gh api repos/bavanchun/<name>/rules/branches/develop --jq '.[].type'
    ```
 
-   Nhánh mặc định là `develop`, chế độ hiển thị là `PRIVATE`, cả hai ruleset đều được liệt kê, và các luật trên `develop` có `non_fast_forward` và `deletion`.
+   Nhánh mặc định là `develop`, chế độ hiển thị là `PUBLIC`, cả hai ruleset đều được liệt kê, và các luật trên `develop` có `non_fast_forward` và `deletion`.
 6. Plan lại cùng target: phải báo không có thay đổi.
 7. Nếu lần apply dừng giữa chừng, làm theo runbook hoàn tác cho repo đó trước khi sang repo kế.
 

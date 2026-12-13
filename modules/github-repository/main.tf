@@ -1,7 +1,7 @@
 resource "github_repository" "this" {
   name        = var.name
   description = var.description
-  visibility  = "private"
+  visibility  = "public"
 
   # Written out so an apply keeps these features as they are. A repository setting left out of the
   # configuration is not "unchanged": the provider would send false for it.

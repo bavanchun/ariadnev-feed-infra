@@ -22,8 +22,8 @@ run "repository_settings" {
   }
 
   assert {
-    condition     = github_repository.this.visibility == "private"
-    error_message = "The repository must be private."
+    condition     = github_repository.this.visibility == "public"
+    error_message = "The repository must be public."
   }
 
   assert {
